@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Average Down Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0c0f0a;
+    --surface: #141810;
+    --card: #1a1f16;
+    --border: #2a3024;
+    --accent: #a8e06b;
+    --accent-dim: #6da63e;
+    --text: #e8edd8;
+    --muted: #6b7560;
+    --danger: #e06b6b;
+    --gain: #6be0a8;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(168, 224, 107, 0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 80% 90%, rgba(168, 224, 107, 0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 480px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  header {
+    margin-bottom: 2rem;
+  }
+
+  .eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+
+  h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 2.2rem;
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--text);
+  }
+
+  h1 em {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-wrap span {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+
+  input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.95rem;
+    padding: 0.65rem 0.75rem 0.65rem 1.6rem;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    -moz-appearance: textfield;
+  }
+
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  input:focus {
+    border-color: var(--accent-dim);
+    box-shadow: 0 0 0 3px rgba(168, 224, 107, 0.08);
+  }
+
+  input.no-symbol { padding-left: 0.75rem; }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.25rem 0;
+    color: var(--muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .calc-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #0c0f0a;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.85rem;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .calc-btn:hover { background: #c5f07e; }
+  .calc-btn:active { transform: scale(0.98); }
+
+  .results {
+    display: none;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .results.visible { display: block; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .result-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+
+  .result-item.highlight {
+    border-color: var(--accent-dim);
+    background: rgba(168, 224, 107, 0.05);
+    grid-column: 1 / -1;
+  }
+
+  .result-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .result-value {
+    font-size: 1.5rem;
+    color: var(--text);
+    font-family: 'Instrument Serif', serif;
+  }
+
+  .result-item.highlight .result-value {
+    font-size: 2rem;
+    color: var(--accent);
+  }
+
+  .change-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.7rem;
+    margin-top: 0.3rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    background: rgba(107, 224, 168, 0.1);
+    color: var(--gain);
+  }
+
+  .change-badge.down {
+    background: rgba(224, 107, 107, 0.1);
+    color: var(--danger);
+  }
+
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .total-row span:last-child { color: var(--text); }
+
+  .error {
+    color: var(--danger);
+    font-size: 0.72rem;
+    margin-top: 0.5rem;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <p class="eyebrow">Position Tool</p>
+    <h1>Average <em>Down</em><br>Calculator</h1>
+  </header>
+
+  <div class="card">
+    <p class="section-label">Current Position</p>
+    <div class="field-row">
+      <div class="field">
+        <label>Shares Held</label>
+        <div class="input-wrap">
+          <span>#</span>
+          <input type="number" id="currentShares" class="no-symbol" placeholder="100" min="0" step="any" style="padding-left:1.6rem">
+        </div>
+      </div>
+      <div class="field">
+        <label>Avg Cost / Share</label>
+        <div class="input-wrap">
+          <span>$</span>
+          <input type="number" id="currentPrice" placeholder="50.00" min="0" step="any">
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">new purchase</div>
+
+    <p class="section-label">Buying</p>
+    <div class="field-row">
+      <div class="field">
+        <label>Shares to Buy</label>
+        <div class="input-wrap">
+          <span>#</span>
+          <input type="number" id="newShares" class="no-symbol" placeholder="50" min="0" step="any" style="padding-left:1.6rem">
+        </div>
+      </div>
+      <div class="field">
+        <label>Buy Price / Share</label>
+        <div class="input-wrap">
+          <span>$</span>
+          <input type="number" id="newPrice" placeholder="35.00" min="0" step="any">
+        </div>
+      </div>
+    </div>
+
+    <p class="error" id="error">Please fill in all fields with valid positive numbers.</p>
+
+    <button class="calc-btn" onclick="calculate()">Calculate New Average →</button>
+  </div>
+
+  <div class="results card" id="results">
+    <p class="section-label">Result</p>
+
+    <div class="result-item highlight">
+      <p class="result-label">New Average Cost / Share</p>
+      <p class="result-value" id="newAvg">—</p>
+      <div class="change-badge" id="changeBadge"></div>
+    </div>
+
+    <div class="result-grid" style="margin-top:0.75rem">
+      <div class="result-item">
+        <p class="result-label">Total Shares</p>
+        <p class="result-value" id="totalShares">—</p>
+      </div>
+      <div class="result-item">
+        <p class="result-label">Total Cost Basis</p>
+        <p class="result-value" id="totalCost" style="font-size:1.2rem">—</p>
+      </div>
+    </div>
+
+    <div class="total-row">
+      <span>Previous avg</span>
+      <span id="prevAvgDisplay">—</span>
+    </div>
+    <div class="total-row">
+      <span>Change per share</span>
+      <span id="changePerShare">—</span>
+    </div>
+    <div class="total-row">
+      <span>New purchase cost</span>
+      <span id="newPurchaseCost">—</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  function fmt(n, dec = 2) {
+    return '$' + n.toFixed(dec).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function fmtNum(n) {
+    return n % 1 === 0 ? n.toLocaleString() : n.toFixed(4).replace(/\.?0+$/, '');
+  }
+
+  function calculate() {
+    const cs = parseFloat(document.getElementById('currentShares').value);
+    const cp = parseFloat(document.getElementById('currentPrice').value);
+    const ns = parseFloat(document.getElementById('newShares').value);
+    const np = parseFloat(document.getElementById('newPrice').value);
+    const err = document.getElementById('error');
+
+    if ([cs, cp, ns, np].some(v => isNaN(v) || v <= 0)) {
+      err.style.display = 'block';
+      document.getElementById('results').classList.remove('visible');
+      return;
+    }
+    err.style.display = 'none';
+
+    const totalShares = cs + ns;
+    const totalCost   = cs * cp + ns * np;
+    const newAvg      = totalCost / totalShares;
+    const change      = newAvg - cp;
+    const pctChange   = (change / cp) * 100;
+
+    document.getElementById('newAvg').textContent        = fmt(newAvg);
+    document.getElementById('totalShares').textContent   = fmtNum(totalShares);
+    document.getElementById('totalCost').textContent     = fmt(totalCost);
+    document.getElementById('prevAvgDisplay').textContent = fmt(cp);
+    document.getElementById('newPurchaseCost').textContent = fmt(ns * np);
+
+    const badge = document.getElementById('changeBadge');
+    const arrow = change < 0 ? '↓' : '↑';
+    badge.textContent = `${arrow} ${fmt(Math.abs(change))} (${Math.abs(pctChange).toFixed(2)}%) vs previous avg`;
+    badge.className = 'change-badge' + (change < 0 ? ' down' : '');
+
+    const cps = document.getElementById('changePerShare');
+    cps.textContent = (change < 0 ? '−' : '+') + fmt(Math.abs(change));
+    cps.style.color = change < 0 ? 'var(--gain)' : 'var(--danger)';
+
+    document.getElementById('results').classList.add('visible');
+  }
+
+  // Allow Enter key
+  document.querySelectorAll('input').forEach(el => {
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+  });
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
